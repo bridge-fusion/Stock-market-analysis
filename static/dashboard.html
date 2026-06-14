@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indian Stock Market Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #e5e5e5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, rgba(30, 30, 35, 0.9) 0%, rgba(20, 20, 25, 0.95) 100%);
+            border-radius: 16px;
+            padding: 20px 30px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            background: linear-gradient(135deg, #10b981, #3b82f6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+        
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        
+        .card {
+            background: linear-gradient(135deg, rgba(30, 30, 35, 0.9) 0%, rgba(20, 20, 25, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .indicator-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .positive {
+            color: #10b981;
+        }
+        
+        .negative {
+            color: #ef4444;
+        }
+        
+        .signal-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .signal-buy {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .signal-sell {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+        
+        .signal-hold {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            text-align: left;
+            padding: 12px 8px;
+            color: #9ca3af;
+            font-weight: 500;
+            font-size: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        td {
+            padding: 12px 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .stock-selector {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 10px 15px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 16px;
+        }
+        
+        .confidence-bar {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            height: 6px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        
+        .confidence-fill {
+            background: linear-gradient(90deg, #10b981, #3b82f6);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+        
+        @media (max-width: 768px) {
+            body { padding: 12px; }
+            .indicator-value { font-size: 24px; }
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top: 3px solid #10b981;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Indian Stock Market Analysis Platform</h1>
+            <p>Real-time technical analysis | AI-powered predictions | Live trading signals</p>
+            <div style="margin-top: 12px; font-size: 12px; color: #6b7280;">
+                Last updated: <span id="lastUpdate">--</span>
+            </div>
+        </div>
+        
+        <div class="grid-3" id="marketOverview">
+            <div class="card">
+                <div style="color: #9ca3af;">NIFTY 50</div>
+                <div class="indicator-value" id="niftyValue">--</div>
+                <div id="niftyChange">--</div>
+            </div>
+            <div class="card">
+                <div style="color: #9ca3af;">BANK NIFTY</div>
+                <div class="indicator-value" id="bankNiftyValue">--</div>
+                <div id="bankNiftyChange">--</div>
+            </div>
+            <div class="card">
+                <div style="color: #9ca3af;">Market Sentiment</div>
+                <div class="indicator-value" id="marketSentiment">--</div>
+            </div>
+        </div>
+        
+        <div class="card" style="margin-bottom: 24px;">
+            <h3 style="margin-bottom: 16px;">Live Trading Signals</h3>
+            <div style="overflow-x: auto;">
+                <table id="signalsTable">
+                    <thead>
+                        <tr><th>Symbol</th><th>Signal</th><th>Entry</th><th>Stop Loss</th><th>Target</th><th>Confidence</th><th>Risk/Reward</th></tr>
+                    </thead>
+                    <tbody id="signalsBody">
+                        <tr><td colspan="7" style="text-align: center;">Loading signals...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="grid-2">
+            <div class="card">
+                <h3 style="margin-bottom: 16px;">Sector Performance</h3>
+                <div id="sectorPerformance">Loading...</div>
+            </div>
+            
+            <div class="card">
+                <h3 style="margin-bottom: 16px;">Stock Analysis</h3>
+                <select id="stockSelector" class="stock-selector">
+                    <option value="RELIANCE">RELIANCE</option>
+                    <option value="TCS">TCS</option>
+                    <option value="HDFCBANK">HDFC Bank</option>
+                    <option value="INFY">Infosys</option>
+                    <option value="ICICIBANK">ICICI Bank</option>
+                    <option value="WIPRO">Wipro</option>
+                    <option value="HCLTECH">HCL Tech</option>
+                </select>
+                <div id="stockDetails">Select a stock to view analysis</div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h3 style="margin-bottom: 16px;">AI Model Prediction</h3>
+            <div id="predictionDetails">Select a stock to view AI predictions</div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = '/api';
+        
+        async function fetchMarketOverview() {
+            try {
+                const response = await fetch(`${API_BASE}/market/overview`);
+                const data = await response.json();
+                
+                document.getElementById('niftyValue').textContent = data.indices.NIFTY50.value.toFixed(2);
+                const niftyChange = document.getElementById('niftyChange');
+                niftyChange.innerHTML = `${data.indices.NIFTY50.change >= 0 ? '▲' : '▼'} ${Math.abs(data.indices.NIFTY50.change_percent).toFixed(2)}%`;
+                niftyChange.className = data.indices.NIFTY50.change >= 0 ? 'positive' : 'negative';
+                
+                document.getElementById('bankNiftyValue').textContent = data.indices.BANKNIFTY.value.toFixed(2);
+                const bankChange = document.getElementById('bankNiftyChange');
+                bankChange.innerHTML = `${data.indices.BANKNIFTY.change >= 0 ? '▲' : '▼'} ${Math.abs(data.indices.BANKNIFTY.change_percent).toFixed(2)}%`;
+                bankChange.className = data.indices.BANKNIFTY.change >= 0 ? 'positive' : 'negative';
+                
+                const sentiment = data.top_gainers && data.top_losers ? 
+                    (data.top_gainers.length > data.top_losers.length ? 'Bullish' : 'Bearish') : 'Neutral';
+                document.getElementById('marketSentiment').textContent = sentiment;
+                document.getElementById('marketSentiment').className = `indicator-value ${sentiment === 'Bullish' ? 'positive' : 'negative'}`;
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        async function fetchSignals() {
+            try {
+                const response = await fetch(`${API_BASE}/signals/live`);
+                const data = await response.json();
+                
+                if (data.signals && data.signals.length > 0) {
+                    const signalsHtml = data.signals.map(s => `
+                        <tr>
+                            <td><strong>${s.symbol}</strong></td>
+                            <td><span class="signal-badge signal-${s.signal.toLowerCase()}">${s.signal}</span></td>
+                            <td>${s.entry.toFixed(2)}</td>
+                            <td>${s.stop_loss.toFixed(2)}</td>
+                            <td>${s.target.toFixed(2)}</td>
+                            <td>
+                                ${s.confidence}%
+                                <div class="confidence-bar"><div class="confidence-fill" style="width: ${s.confidence}%"></div></div>
+                            </td>
+                            <td>${s.risk_reward.toFixed(1)}</td>
+                        </tr>
+                    `).join('');
+                    document.getElementById('signalsBody').innerHTML = signalsHtml;
+                } else {
+                    document.getElementById('signalsBody').innerHTML = '<tr><td colspan="7">No signals available</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        async function fetchSectorPerformance() {
+            try {
+                const response = await fetch(`${API_BASE}/sector/performance`);
+                const data = await response.json();
+                
+                const sectorsHtml = data.sectors.map(s => `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <div>
+                            <strong>${s.name}</strong>
+                            <div style="font-size: 11px; color: #6b7280;">Top: ${s.top_stock}</div>
+                        </div>
+                        <div class="${s.change >= 0 ? 'positive' : 'negative'}">
+                            ${s.change >= 0 ? '▲' : '▼'} ${Math.abs(s.change).toFixed(2)}%
+                        </div>
+                        <div style="width: 100px;">
+                            <div class="confidence-bar"><div class="confidence-fill" style="width: ${s.strength * 100}%; background: linear-gradient(90deg, #3b82f6, #8b5cf6);"></div></div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                document.getElementById('sectorPerformance').innerHTML = sectorsHtml || '<div>No data</div>';
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        async function fetchStockDetails(symbol) {
+            try {
+                const response = await fetch(`${API_BASE}/stock/${symbol}`);
+                const data = await response.json();
+                
+                const detailsHtml = `
+                    <div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 16px;">
+                            <div>
+                                <div style="font-size: 28px; font-weight: bold;">${data.current_price.toFixed(2)}</div>
+                                <div class="${data.change_percent >= 0 ? 'positive' : 'negative'}">
+                                    ${data.change_percent >= 0 ? '▲' : '▼'} ${Math.abs(data.change_percent).toFixed(2)}%
+                                </div>
+                            </div>
+                            <div>
+                                <div style="font-size: 12px; color: #6b7280;">Sector</div>
+                                <div><strong>${data.sector}</strong></div>
+                            </div>
+                        </div>
+                        
+                        <div style="background: rgba(255,255,255,0.05); border-radius: 8px; padding: 12px;">
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+                                <div>
+                                    <div style="font-size: 11px; color: #6b7280;">RSI</div>
+                                    <div><strong>${data.technicals.rsi ? data.technicals.rsi.toFixed(1) : '--'}</strong></div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 11px; color: #6b7280;">MACD</div>
+                                    <div><strong>${data.technicals.macd ? data.technicals.macd.toFixed(2) : '--'}</strong></div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 11px; color: #6b7280;">Trend</div>
+                                    <div><strong>${data.technicals.trend || '--'}</strong></div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 11px; color: #6b7280;">ATR</div>
+                                    <div><strong>${data.technicals.atr ? data.technicals.atr.toFixed(2) : '--'}</strong></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('stockDetails').innerHTML = detailsHtml;
+                await fetchPrediction(symbol);
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('stockDetails').innerHTML = '<div style="color: #ef4444;">Error loading data</div>';
+            }
+        }
+        
+        async function fetchPrediction(symbol) {
+            try {
+                const response = await fetch(`${API_BASE}/predict/${symbol}`);
+                const data = await response.json();
+                
+                const pred = data.prediction;
+                const predictionHtml = `
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px;">
+                        <div>
+                            <div style="font-size: 12px; color: #6b7280;">Direction</div>
+                            <div style="font-size: 24px; font-weight: bold;" class="${pred.direction === 'UP' ? 'positive' : (pred.direction === 'DOWN' ? 'negative' : '')}">
+                                ${pred.direction === 'UP' ? '▲' : (pred.direction === 'DOWN' ? '▼' : '●')} ${pred.direction}
+                            </div>
+                            <div class="confidence-bar"><div class="confidence-fill" style="width: ${pred.confidence}%"></div></div>
+                            <div style="font-size: 12px; margin-top: 4px;">Confidence: ${pred.confidence}%</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 12px; color: #6b7280;">Next 15 Min</div>
+                            <div style="font-size: 18px; font-weight: bold; margin-top: 8px;">${pred.next_15min}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 12px; color: #6b7280;">Next 1 Hour</div>
+                            <div style="font-size: 18px; font-weight: bold; margin-top: 8px;">${pred.next_1hour}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 12px; color: #6b7280;">Intraday Trend</div>
+                            <div style="font-size: 18px; font-weight: bold; margin-top: 8px;" class="${pred.intraday_trend === 'BULLISH' ? 'positive' : (pred.intraday_trend === 'BEARISH' ? 'negative' : '')}">
+                                ${pred.intraday_trend}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('predictionDetails').innerHTML = predictionHtml;
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        function updateTimestamp() {
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+        }
+        
+        document.getElementById('stockSelector').addEventListener('change', (e) => {
+            fetchStockDetails(e.target.value);
+        });
+        
+        async function init() {
+            await fetchMarketOverview();
+            await fetchSignals();
+            await fetchSectorPerformance();
+            await fetchStockDetails('RELIANCE');
+            updateTimestamp();
+            
+            setInterval(() => {
+                fetchMarketOverview();
+                fetchSignals();
+                fetchSectorPerformance();
+                updateTimestamp();
+            }, 30000);
+        }
+        
+        init();
+    </script>
+</body>
+</html>
